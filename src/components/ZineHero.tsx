@@ -5,6 +5,9 @@ import cloudPortrait from '../assets/hero-cloud-reveal.webp'
 import { ImageReveal } from './ImageReveal'
 import { ButtonPreview } from './ButtonPreview'
 import { HeroSnow } from './HeroSnow'
+import { HeroDiwali } from './HeroDiwali'
+import { HeroHoli } from './HeroHoli'
+import { DIWALI_SEASON, HOLI_SEASON } from '../data/festivals'
 import { AnimateIcon } from './animate-ui/icons/icon'
 import { Play } from './animate-ui/icons/play'
 import { Pause } from './animate-ui/icons/pause'
@@ -51,7 +54,7 @@ export function ZineHero({ ready }: { ready: boolean }) {
       <div className="grain" />
 
       <div className="hero-content">
-        <p className="hero-role reveal">DevOps / Cloud Engineer</p>
+        <p className="hero-role reveal">{DIWALI_SEASON ? 'Shubh Deepavali ✦' : HOLI_SEASON ? 'Happy Holi ✦' : 'DevOps / Cloud Engineer'}</p>
         <h1 id="hero-title" className="reveal d1" aria-label="Hem Upadhyay">
           <span>Hem</span>{' '}<span className="hero-surname">Upadhyay<span className="hero-period">.</span></span>
         </h1>
@@ -101,6 +104,8 @@ export function ZineHero({ ready }: { ready: boolean }) {
       </div>
 
       <HeroSnow ready={ready} />
+      <HeroDiwali ready={ready} />
+      <HeroHoli ready={ready} />
     </section>
   )
 }
