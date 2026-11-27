@@ -386,11 +386,11 @@ export function ZineTerminal() {
             )
           )}
 
-          <span className="term-line term-muted">
+          <span className="term-line term-muted term-live">
             — {focused ? 'type a command' : 'click to focus, then type `help`'} —
           </span>
 
-          <span className="term-line">
+          <span className="term-line term-live">
             <span className="term-p">hem@portfolio</span>{' '}
             <span className="term-k">~</span> ${' '}
             <span className="term-c">{buffer}</span>

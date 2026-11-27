@@ -1714,6 +1714,11 @@ html.preloading .np .eq i {
     display: flex !important;
   }
 
+  /* The input bar below has its own prompt; skip the desktop live prompt and hint. */
+  .term-live {
+    display: none;
+  }
+
   /* CTA / Contact */
   .cta3 {
     padding: 80px 16px;

@@ -166,8 +166,11 @@ export function HeroSnow({ ready }: { ready: boolean }) {
       const next: Surface[] = []
       hero.querySelectorAll<HTMLElement>(BOX_TARGETS).forEach(el => {
         const r = el.getBoundingClientRect()
-        if (r.width < 8 || getComputedStyle(el).display === 'none') return
-        const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, r.height / 2)
+        const cs = getComputedStyle(el)
+        if (r.width < 8 || cs.display === 'none') return
+        // On phones the intro is plain text (no background or border), so there is no card to land on.
+        if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' && !parseFloat(cs.borderTopWidth)) return
+        const radius = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2)
         const s = makeSurface(r.left - box.left, r.top - box.top, r.width, SURFACE_CAP, radius)
         if (s) next.push(s)
       })
