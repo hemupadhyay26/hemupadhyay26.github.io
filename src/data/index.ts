@@ -5,6 +5,7 @@ import projectInterviewAi from '../assets/projectInterviewAi.webp'
 import projectSshCredManager from '../assets/project-ssh-v2.webp'
 import projectResumeStarter from '../assets/project-resume-starter.webp'
 import projectSwingly from '../assets/projectSwingly.webp'
+import projectFairShare from '../assets/project-fairshare.svg'
 import audio1 from '../assets/audio/audio1.mp3'
 import audio2 from '../assets/audio/audio2.mp3'
 import audio3 from '../assets/audio/audio3.mp3'
@@ -18,6 +19,13 @@ export const isAvailableForWork: boolean = false
 export const emailAddress = 'hemupadhyay234@gmail.com'
 
 export const myWork: Project[] = [
+  {
+    title: 'FairShare',
+    description: 'A mobile app for splitting expenses with groups: track shared bills, see who owes whom, and settle up. Built with React Native, FastAPI on AWS Lambda, DynamoDB and Terraform. Best on mobile: open it on your phone and add it to your home screen, it installs as a PWA.',
+    cover: 'fairshare',
+    image: projectFairShare,
+    url: 'https://fairshare-4fg.pages.dev/',
+  },
   {
     title: 'SSH Credential Manager',
     description: 'A tool that helps you manage your SSH credentials.',
