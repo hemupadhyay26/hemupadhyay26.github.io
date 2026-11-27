@@ -1,112 +1,225 @@
 import { useEffect, useRef, useState } from 'react'
-import { emailAddress } from '../data'
-import { resumeFile } from '../data'
+import type { ReactNode } from 'react'
+import {
+  emailAddress,
+  resumeFile,
+  myWork,
+  experienceCards,
+  education,
+  socialLinks,
+} from '../data'
 import WebThreads from './reactbits/WebThreads'
 
 type TermLine = {
   type: 'cmd' | 'out'
-  text: string | React.ReactNode
+  text: ReactNode
 }
+
+const link = (href: string, label: string) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className="term-link">
+    {label}
+  </a>
+)
+
 /* ---------------- COMMANDS ---------------- */
 
-const COMMANDS = [
+type Command = {
+  command: string
+  description: string
+  aliases?: string[]
+  hidden?: boolean
+  run: (args: string[], history: string[]) => ReactNode[]
+}
+
+const COMMANDS: Command[] = [
+  {
+    command: 'help',
+    description: 'list commands',
+    run: () => [
+      'Available commands:',
+      ...COMMANDS.filter(c => !c.hidden).map(c =>
+        `  ${c.command.padEnd(11)} ${c.description}${c.aliases ? ` (also: ${c.aliases.join(', ')})` : ''}`
+      ),
+      '',
+      'tip: ↑/↓ for history, Tab to complete',
+    ],
+  },
+  {
+    command: 'about',
+    description: 'a short intro',
+    run: () => [
+      'Hem Upadhyay — DevOps / Cloud Engineer based in India.',
+      `${experienceCards.length} roles so far, currently ${experienceCards[0].role} at ${experienceCards[0].company}.`,
+      'I build CI/CD pipelines, run AWS infra with Terraform, wire up',
+      'Prometheus + Grafana monitoring, and automate the boring bits in Python.',
+      '',
+      'try `experience`, `projects` or `skills`',
+    ],
+  },
   {
     command: 'whoami',
     description: 'who is this',
-    output: ['Hem Upadhyay · DevOps Engineer · Hyderabad, IN'],
-  },
-  {
-    command: "pwd",
-    description: 'where am i',
-    output: ['/home/ubuntu/hemupadhyay'],
-  },{
-  command: 'resume',
-  description: 'view resume',
-  output: [
-    <a
-      href={resumeFile}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="term-link"
-    >
-      Visit here for resume
-    </a>
-  ],
-},
-  {
-    command: 'projects',
-    description: 'list projects',
-    output: ['infuse-ai/  ssh-cred-manager/  slack-notifs/  swingly/'],
+    run: () => ['Hem Upadhyay · DevOps Engineer · Hyderabad, IN'],
   },
   {
     command: 'skills',
     description: 'tech stack',
-    output: [
-      'infra  · terraform, aws, docker',
-      'ci/cd  · github actions, pipelines',
-      'code   · python, fastapi, bash',
-      'ops    · cloudwatch, grafana, prometheus',
+    aliases: ['stack'],
+    run: () => [
+      'cloud    · aws (ec2, ecs, lambda, s3, iam, vpc, cloudwatch, dynamodb)',
+      'iac      · terraform',
+      'ci/cd    · github actions, devsecops pipelines',
+      'devops   · docker, linux, bash, nginx',
+      'observe  · prometheus, grafana, cloudwatch alerts',
+      'code     · python, fastapi',
     ],
+  },
+  {
+    command: 'experience',
+    description: 'where I have worked',
+    aliases: ['exp', 'work'],
+    run: () =>
+      experienceCards.flatMap((e, i) => [
+        ...(i ? [''] : []),
+        <><span className="term-c">{e.role}</span> @ {e.company} · {e.period}</>,
+        <span className="term-muted">{e.location}</span>,
+        ...e.bullets.map(b => `  - ${b}`),
+      ]),
+  },
+  {
+    command: 'projects',
+    description: 'things I have built',
+    run: () =>
+      myWork.flatMap((p, i) => [
+        ...(i ? [''] : []),
+        <><span className="term-c">{p.title}</span>{p.url && <> → {link(p.url, p.url.replace(/^https?:\/\//, ''))}</>}</>,
+        `  ${p.description}`,
+      ]),
+  },
+  {
+    command: 'education',
+    description: 'degree',
+    run: () =>
+      education.flatMap(e => [
+        <><span className="term-c">{e.title}</span></>,
+        `${e.institution} · ${e.period} · ${e.loc}`,
+        `  ${e.description}`,
+      ]),
   },
   {
     command: 'contact',
     description: 'how to reach me',
-    output: [
-      `email    · ${emailAddress}`,
-      'github   · @hemupadhyay26',
-      'linkedin · /in/hem-upadhyay',
+    aliases: ['socials'],
+    run: () => [
+      <>{'email'.padEnd(9)}· {link(`mailto:${emailAddress}`, emailAddress)}</>,
+      ...socialLinks.map(s => <>{s.label.toLowerCase().padEnd(9)}· {link(s.href, s.href.replace(/^https?:\/\//, ''))}</>),
     ],
   },
+  {
+    command: 'resume',
+    description: 'open my resume (pdf)',
+    aliases: ['cv'],
+    run: () => [link(resumeFile, 'open resume.pdf ↗')],
+  },
+  {
+    command: 'neofetch',
+    description: 'system summary',
+    run: () => {
+      const info: [string, string][] = [
+        ['os', 'HemOS (portfolio edition)'],
+        ['host', 'hemupadhyay26.github.io'],
+        ['role', `${experienceCards[0].role} @ ${experienceCards[0].company}`],
+        ['uptime', '3+ yrs in devops'],
+        ['shell', 'zsh · bash · python'],
+        ['cloud', 'aws + terraform'],
+        ['ci/cd', 'github actions'],
+        ['monitor', 'prometheus · grafana'],
+        ['projects', `${myWork.length} shipped`],
+      ]
+      const art = ['  _   _ ', ' | | | |', ' | |_| |', ' |  _  |', ' |_| |_|', '        ']
+      return info.map(([k, v], i) => (
+        <><span className="term-p">{(art[i] ?? '').padEnd(10)}</span><span className="term-c">{k.padEnd(9)}</span>{v}</>
+      ))
+    },
+  },
+  {
+    command: 'ls',
+    description: 'list files',
+    run: () => ['about.txt  experience/  projects/  skills.md  education.txt  contact.txt  resume.pdf'],
+  },
+  {
+    command: 'pwd',
+    description: 'where am i',
+    run: () => ['/home/ubuntu/hemupadhyay'],
+  },
+  {
+    command: 'echo',
+    description: 'print text',
+    run: args => [args.join(' ')],
+  },
+  {
+    command: 'date',
+    description: 'current date',
+    run: () => [new Date().toString()],
+  },
+  {
+    command: 'history',
+    description: 'past commands',
+    run: (_, history) => [...history].reverse().map((h, i) => `${String(i + 1).padStart(4)}  ${h}`),
+  },
+  {
+    command: 'clear',
+    description: 'clear terminal',
+    run: () => [],
+  },
+  {
+    command: 'sudo',
+    description: '',
+    hidden: true,
+    run: () => ['hem is not in the sudoers file. This incident will be reported. 🚨'],
+  },
+  {
+    command: 'rm',
+    description: '',
+    hidden: true,
+    run: args => [args.includes('-rf') ? 'nice try. prod is safe. 🙂' : 'rm: permission denied'],
+  },
+  {
+    command: 'exit',
+    description: '',
+    hidden: true,
+    run: () => ['there is no escape. try `help` instead.'],
+  },
 ]
+
+const ALL_NAMES = COMMANDS.flatMap(c => [c.command, ...(c.aliases ?? [])])
 
 /* ---------------- INIT ---------------- */
 
 const INIT_LINES: TermLine[] = [
   { type: 'cmd', text: 'whoami' },
-  { type: 'out', text: 'Hem Upadhyay · DevOps Engineer · 2+ yrs' },
+  { type: 'out', text: 'Hem Upadhyay · DevOps Engineer · 3+ yrs' },
+  { type: 'out', text: 'type `help` to see what this shell can do' },
 ]
 
 /* ---------------- COMMAND ENGINE ---------------- */
 
-function runCmd(cmd: string): TermLine[] {
-  const c = cmd.trim()
-  const base = c.toLowerCase().split(/\s+/)[0]
-
+function runCmd(cmd: string, history: string[]): TermLine[] {
+  const [rawBase = '', ...args] = cmd.trim().split(/\s+/)
+  const base = rawBase.toLowerCase()
   const echo: TermLine = { type: 'cmd', text: cmd }
 
   if (!base) return [echo]
 
-  if (base === 'clear') return []
+  const found = COMMANDS.find(c => c.command === base || c.aliases?.includes(base))
+  const out = found
+    ? found.run(args, history)
+    : [`command not found: ${base}. try \`help\``]
 
-  if (base === 'help') {
-    return [
-      echo,
-      { type: 'out', text: 'Available commands:' },
-      ...COMMANDS.map(c => ({
-        type: 'out' as const,
-        text: `${c.command} — ${c.description}`,
-      })),
-      { type: 'out', text: 'clear — clear terminal' },
-    ]
-  }
-
-  const found = COMMANDS.find(c => c.command === base)
-
-  if (found) {
-    return [
-      echo,
-      ...found.output.map(line => ({
-        type: 'out' as const,
-        text: line,
-      })),
-    ]
-  }
-
-  return [
-    echo,
-    { type: 'out', text: `command not found: ${base}` },
-  ]
+  return [echo, ...out.map(text => ({ type: 'out' as const, text }))]
 }
+
+const isClear = (cmd: string) => cmd.trim().toLowerCase() === 'clear'
 
 /* ---------------- COMPONENT ---------------- */
 
@@ -146,9 +259,9 @@ export function ZineTerminal() {
       if (e.key === 'Enter') {
         e.preventDefault()
 
-        const result = runCmd(buffer)
+        const result = runCmd(buffer, cmdHistory)
 
-        if (buffer.trim() === 'clear') {
+        if (isClear(buffer)) {
           setLines([])
           setBuffer('')
           return
@@ -187,8 +300,7 @@ export function ZineTerminal() {
         e.preventDefault()
 
         const partial = buffer.toLowerCase()
-        const all = ['help', 'clear', ...COMMANDS.map(c => c.command)]
-        const matches = all.filter(c => c.startsWith(partial))
+        const matches = partial ? ALL_NAMES.filter(c => c.startsWith(partial)) : []
 
         if (matches.length === 1) {
           setBuffer(matches[0])
@@ -212,9 +324,9 @@ export function ZineTerminal() {
 
   /* mobile submit */
   function submitMobile(val: string) {
-    const result = runCmd(val)
+    const result = runCmd(val, cmdHistory)
 
-    if (val.trim() === 'clear') {
+    if (isClear(val)) {
       setLines([])
       setBuffer('')
       return
