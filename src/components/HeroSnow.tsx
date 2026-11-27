@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
  * pass behind everything; near ones land on the hero's cards and the ground,
  * pile up as a per-column heightmap, slide down the rounded corners and spill off.
  * Moving the cursor through a pile knocks the snow loose.
+ * On phones and tablets, tilting the device pulls the snow (falling and piled) that way.
  */
 
 // Boxes in the hero that catch snow on their top edge (rounded corners included).
@@ -136,6 +137,8 @@ export function HeroSnow({ ready }: { ready: boolean }) {
     let last = performance.now()
     let t = 0
     const mouse = { x: -1e4, y: -1e4, vx: 0, vy: 0 }
+    // Sideways gravity from device tilt, -1 (left) to 1 (right); x eases toward target.
+    const tilt = { x: 0, target: 0 }
 
     const makeSurface = (x: number, y: number, w: number, cap: number, radius = 0): Surface | null => {
       const n = Math.floor(w / COL)
@@ -218,8 +221,8 @@ export function HeroSnow({ ready }: { ready: boolean }) {
         for (let i = 0; i < n; i++) {
           if (h[i] <= 0) continue
           const e = h[i] - base[i]
-          const dl = e - level(i - 1)
-          const dr = e - level(i + 1)
+          const dl = e - level(i - 1) - tilt.x * 1.5
+          const dr = e - level(i + 1) + tilt.x * 1.5
           if (dl <= MAX_SLOPE && dr <= MAX_SLOPE) continue
           const j = dl > dr ? i - 1 : i + 1
           const move = Math.min(h[i], (Math.max(dl, dr) - MAX_SLOPE) / 2)
@@ -282,15 +285,17 @@ export function HeroSnow({ ready }: { ready: boolean }) {
       brush()
       mouse.vx *= 0.8
       mouse.vy *= 0.8
+      tilt.x += (tilt.target - tilt.x) * Math.min(1, dt * 4)
+      const pull = tilt.x * 160
 
       for (let k = flakes.length - 1; k >= 0; k--) {
         const f = flakes[k]
         f.spin += dt * (0.8 + f.z)
         if (f.loose) {
           f.vy += 260 * dt
-          f.vx *= 0.98
+          f.vx = f.vx * 0.98 + pull * 1.6 * dt
         } else {
-          f.vx += ((wind * f.z + Math.sin(f.spin) * 10) - f.vx) * dt * 1.5
+          f.vx += ((wind * f.z + pull * f.z + Math.sin(f.spin) * 10) - f.vx) * dt * 1.5
           const dx = f.x - mouse.x
           const dy = f.y - mouse.y
           const d2 = dx * dx + dy * dy
@@ -386,6 +391,19 @@ export function HeroSnow({ ready }: { ready: boolean }) {
     }
     const onLeave = () => { mouse.x = mouse.y = -1e4 }
 
+    // gamma is left/right tilt in portrait; in landscape the axes swap.
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return
+      const angle = screen.orientation?.angle ?? 0
+      const deg = angle === 90 ? e.beta : angle === 270 ? -e.beta : angle === 180 ? -e.gamma : e.gamma
+      tilt.target = Math.max(-1, Math.min(1, deg / 45))
+    }
+    // iOS only delivers orientation after the visitor allows it, from a tap.
+    type IOSOrientation = { requestPermission?: () => Promise<string> }
+    const askTilt = () => {
+      (DeviceOrientationEvent as unknown as IOSOrientation).requestPermission?.().catch(() => {})
+    }
+
     // Re-measure every second too: the hero text slides in after mount and fonts can swap.
     const settleTimer = window.setInterval(measure, 1000)
     measure()
@@ -397,6 +415,8 @@ export function HeroSnow({ ready }: { ready: boolean }) {
     document.addEventListener('visibilitychange', onVis)
     hero.addEventListener('pointermove', onMove)
     hero.addEventListener('pointerleave', onLeave)
+    window.addEventListener('deviceorientation', onTilt)
+    hero.addEventListener('click', askTilt, { once: true })
 
     return () => {
       stop()
@@ -406,6 +426,8 @@ export function HeroSnow({ ready }: { ready: boolean }) {
       document.removeEventListener('visibilitychange', onVis)
       hero.removeEventListener('pointermove', onMove)
       hero.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('deviceorientation', onTilt)
+      hero.removeEventListener('click', askTilt)
     }
   }, [ready])
 
