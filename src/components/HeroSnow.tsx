@@ -399,9 +399,16 @@ export function HeroSnow({ ready }: { ready: boolean }) {
       tilt.target = Math.max(-1, Math.min(1, deg / 45))
     }
     // iOS only delivers orientation after the visitor allows it, from a tap.
+    // touchend, not click: iOS skips click on taps over non-interactive areas.
     type IOSOrientation = { requestPermission?: () => Promise<string> }
+    const stopAsking = () => {
+      hero.removeEventListener('touchend', askTilt)
+      hero.removeEventListener('click', askTilt)
+    }
     const askTilt = () => {
-      (DeviceOrientationEvent as unknown as IOSOrientation).requestPermission?.().catch(() => {})
+      const DOE = DeviceOrientationEvent as unknown as IOSOrientation
+      if (!DOE.requestPermission) return stopAsking()
+      DOE.requestPermission().then(r => { if (r === 'granted') stopAsking() }).catch(() => {})
     }
 
     // Re-measure every second too: the hero text slides in after mount and fonts can swap.
@@ -416,7 +423,8 @@ export function HeroSnow({ ready }: { ready: boolean }) {
     hero.addEventListener('pointermove', onMove)
     hero.addEventListener('pointerleave', onLeave)
     window.addEventListener('deviceorientation', onTilt)
-    hero.addEventListener('click', askTilt, { once: true })
+    hero.addEventListener('touchend', askTilt)
+    hero.addEventListener('click', askTilt)
 
     return () => {
       stop()
@@ -427,7 +435,7 @@ export function HeroSnow({ ready }: { ready: boolean }) {
       hero.removeEventListener('pointermove', onMove)
       hero.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('deviceorientation', onTilt)
-      hero.removeEventListener('click', askTilt)
+      stopAsking()
     }
   }, [ready])
 
