@@ -4,6 +4,7 @@ import heroPortrait from '../assets/hero-cinematic.webp'
 import cloudPortrait from '../assets/hero-cloud-reveal.webp'
 import { ImageReveal } from './ImageReveal'
 import { ButtonPreview } from './ButtonPreview'
+import { HeroSnow } from './HeroSnow'
 import { AnimateIcon } from './animate-ui/icons/icon'
 import { Play } from './animate-ui/icons/play'
 import { Pause } from './animate-ui/icons/pause'
@@ -99,6 +100,7 @@ export function ZineHero({ ready }: { ready: boolean }) {
         </span>
       </div>
 
+      <HeroSnow ready={ready} />
     </section>
   )
 }
