@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { sfx, wantLoop } from '../data/fxSound'
+import { SNOW_SEASON } from '../data/festivals'
 
 /**
  * Falling snow for the hero. Flakes have depth (z): far ones are small, slow and
@@ -102,15 +104,6 @@ function drawSnowman(ctx: CanvasRenderingContext2D, x: number, y: number, s: num
 // base[i] is how far the box's edge dips below y at column i (the rounded corners);
 // h[i] is the snow on top of it.
 type Surface = { x: number; y: number; base: Float32Array; h: Float32Array; cap: number; spill: number }
-// Only snows from 10 days before Christmas to 10 days after (Dec 15 – Jan 4),
-// in the visitor's local time. Add ?snow to the URL to preview it any day.
-function isSnowSeason(d = new Date()) {
-  if (new URLSearchParams(window.location.search).has('snow')) return true
-  const m = d.getMonth()
-  const day = d.getDate()
-  return (m === 11 && day >= 15) || (m === 0 && day <= 4)
-}
-const SNOW_SEASON = isSnowSeason()
 
 type Tree = { x: number; y: number; h: number }
 type Flake = { x: number; y: number; vx: number; vy: number; r: number; z: number; spin: number; loose?: boolean }
@@ -275,6 +268,7 @@ export function HeroSnow({ ready }: { ready: boolean }) {
           const take = Math.min(s.h[i], 3)
           if (take < 0.5) continue
           s.h[i] -= take
+          sfx('brush', 0.09)
           if (Math.random() < 0.5) {
             flakes.push({ x: s.x + i * COL, y: s.y + s.base[i] - s.h[i] - 2, vx: mouse.vx * 0.25 + (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 60, r: 1 + Math.random() * 1.4, z: 1, spin: 0, loose: true })
           }
@@ -373,11 +367,13 @@ export function HeroSnow({ ready }: { ready: boolean }) {
     const start = () => {
       if (running) return
       running = true
+      wantLoop('wind', true)
       last = performance.now()
       raf = requestAnimationFrame(loop)
     }
     const stop = () => {
       running = false
+      wantLoop('wind', false)
       cancelAnimationFrame(raf)
     }
 

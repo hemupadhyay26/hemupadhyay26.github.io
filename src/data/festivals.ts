@@ -27,3 +27,13 @@ function inWindow(dates: string[], preview: string, now = new Date()) {
 
 export const DIWALI_SEASON = inWindow(DIWALI_DATES, 'diwali')
 export const HOLI_SEASON = inWindow(HOLI_DATES, 'holi')
+
+// Snow from 10 days before Christmas to 10 days after (Dec 15 – Jan 4). ?snow previews it.
+const now = new Date()
+export const SNOW_SEASON = new URLSearchParams(window.location.search).has('snow') ||
+  (now.getMonth() === 11 && now.getDate() >= 15) || (now.getMonth() === 0 && now.getDate() <= 4)
+
+// Monsoon rain all of July, the heart of the Indian monsoon. ?monsoon previews it.
+export const MONSOON_SEASON = new URLSearchParams(window.location.search).has('monsoon') || now.getMonth() === 6
+
+export const ANY_SEASON = SNOW_SEASON || DIWALI_SEASON || HOLI_SEASON || MONSOON_SEASON

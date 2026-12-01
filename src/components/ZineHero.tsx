@@ -7,6 +7,7 @@ import { ButtonPreview } from './ButtonPreview'
 import { HeroSnow } from './HeroSnow'
 import { HeroDiwali } from './HeroDiwali'
 import { HeroHoli } from './HeroHoli'
+import { HeroMonsoon } from './HeroMonsoon'
 import { DIWALI_SEASON, HOLI_SEASON } from '../data/festivals'
 import { AnimateIcon } from './animate-ui/icons/icon'
 import { Play } from './animate-ui/icons/play'
@@ -106,6 +107,7 @@ export function ZineHero({ ready }: { ready: boolean }) {
       <HeroSnow ready={ready} />
       <HeroDiwali ready={ready} />
       <HeroHoli ready={ready} />
+      <HeroMonsoon ready={ready} />
     </section>
   )
 }

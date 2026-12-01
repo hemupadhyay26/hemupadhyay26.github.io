@@ -8,6 +8,7 @@ import { HangingCharacterWidget } from 'swingly/react'
 import { ZineMarquee, ZineAbout, ZineNow, ZineStack, ZineExp, ZineContact } from './components/ZineSections'
 import { isAvailableForWork } from './data'
 import './App.css'
+import { FxSoundToggle } from './components/FxSoundToggle'
 
 export default function App() {
   const [siteReady, setSiteReady] = useState(false)
@@ -54,6 +55,7 @@ export default function App() {
             <a href="#terminal">Terminal</a>
             <a href="#contact">Contact</a>
           </nav>
+          <FxSoundToggle />
           <ButtonPreview compact />
         </div>
 

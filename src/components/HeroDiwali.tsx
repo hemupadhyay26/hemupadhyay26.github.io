@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { sfx } from '../data/fxSound'
 import { DIWALI_SEASON } from '../data/festivals'
 
 /**
@@ -144,6 +145,9 @@ export function HeroDiwali({ ready }: { ready: boolean }) {
       hero.querySelectorAll<HTMLElement>(BOX_TARGETS).forEach(el => {
         const r = el.getBoundingClientRect()
         if (r.width < 8) return
+        // On phones the intro is plain text (no background or border), so there is no card to land on.
+        const cs = getComputedStyle(el)
+        if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' && !parseFloat(cs.borderTopWidth)) return
         const b = {
           l: r.left - box.left, r: r.right - box.left, t: r.top - box.top,
           radius: Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, r.height / 2),
@@ -170,10 +174,12 @@ export function HeroDiwali({ ready }: { ready: boolean }) {
     const launch = (x = W * (0.15 + Math.random() * 0.7), targetY = H * (0.12 + Math.random() * 0.3)) => {
       // Speed so the rocket slows to its apex right around targetY.
       const vy = -Math.sqrt(2 * ROCKET_GRAVITY * Math.max(60, H - targetY))
+      sfx('launch', 0.25)
       rockets.push({ x, y: H, vx: (Math.random() - 0.5) * 30, vy, color: COLORS[Math.floor(Math.random() * COLORS.length)], burstAt: targetY })
     }
 
     const burst = (r: Rocket) => {
+      sfx('bang', 0.12)
       if (sparks.length > 1100) return
       const kind = Math.random()
       const n = 90 + Math.floor(Math.random() * 50)
@@ -215,6 +221,7 @@ export function HeroDiwali({ ready }: { ready: boolean }) {
           d.lit = true
           d.flare = 1
           sparkle(d.x, d.y - d.s, 6)
+          sfx('ignite', 0.12)
         }
       }
       nextLaunch -= dt
@@ -345,6 +352,7 @@ export function HeroDiwali({ ready }: { ready: boolean }) {
       const y = e.clientY - box.top
       if (mouse.x > -1e3) {
         sparkle(x, y, Math.min(6, Math.ceil(Math.hypot(x - mouse.x, y - mouse.y) / 8)))
+        sfx('spark', 0.06)
       }
       mouse.x = x
       mouse.y = y

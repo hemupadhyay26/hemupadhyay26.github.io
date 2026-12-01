@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { sfx } from '../data/fxSound'
 import { HOLI_SEASON } from '../data/festivals'
 
 /**
@@ -70,6 +71,9 @@ export function HeroHoli({ ready }: { ready: boolean }) {
         const r = el.getBoundingClientRect()
         const n = Math.floor(r.width / COL)
         if (n < 3) return
+        // On phones the intro is plain text (no background or border), so there is no card to land on.
+        const cs = getComputedStyle(el)
+        if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' && !parseFloat(cs.borderTopWidth)) return
         const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, r.height / 2, r.width / 2)
         const base = new Float32Array(n)
         for (let i = 0; i < n; i++) {
@@ -129,6 +133,7 @@ export function HeroHoli({ ready }: { ready: boolean }) {
 
     // A handful of gulal thrown in from an edge: fine grains plus a soft haze.
     const puff = () => {
+      sfx('whoosh', 0.3)
       const side = Math.random()
       const c = pick()
       const x = side < 0.35 ? -10 : side < 0.7 ? W + 10 : W * (0.2 + Math.random() * 0.6)
@@ -181,6 +186,7 @@ export function HeroHoli({ ready }: { ready: boolean }) {
       const vx = (tx - x0) / T
       const vy = (ty - y0) / T - 0.5 * WATER_GRAVITY * T
       jets.push({ x: x0, y: y0, vx, vy, c, left: 0.35 })
+      sfx('squirt', 0.15)
     }
 
     const throwBalloon = () => {
@@ -229,6 +235,7 @@ export function HeroHoli({ ready }: { ready: boolean }) {
         const h = b.vy > 0 ? hit(b.x) : null
         if (h && py <= h.top && b.y >= h.top) {
           splat(h.s, h.i, b.x, b.c, true)
+          sfx('pop')
           splash(b.x, h.top, b.c, 34)
           balloons.splice(i, 1)
         } else if (b.y > H + 40 || b.x < -60 || b.x > W + 60) balloons.splice(i, 1)
