@@ -17,23 +17,13 @@ const MARQUEE_MAX_BOOST = 1400
 // back to resting speed over roughly a second instead of snapping back.
 const MARQUEE_BOOST_DECAY_RATE = 2.2
 
+// Same tools as before, regrouped so the cards balance. `note` is a one-line tagline.
 const STACK = [
-  {
-    name: '— Infrastructure',
-    items: ['Terraform', 'Docker', 'Sentry', 'GitHub Actions', 'Elastic Search', 'Rabbitmq', 'Redis', 'Gitea', 'CI/CD']
-  },
-  {
-    name: '— Monitoring & Ops',
-    items: ['CloudWatch', 'Prometheus', 'Grafana', 'Cost Optimization', 'DevSecOps']
-  },
-  {
-    name: '— Code',
-    items: ['Python', 'Bash']
-  },
-  {
-    name: '— Cloud',
-    items: ['AWS']
-  },
+  { name: 'Cloud', note: 'Where everything runs', lead: 'AWS', items: ['Terraform', 'Docker', 'Cost optimization'] },
+  { name: 'Delivery', note: 'Code to production', items: ['GitHub Actions', 'CI/CD', 'Gitea', 'DevSecOps'] },
+  { name: 'Observability', note: 'Knowing before users do', items: ['CloudWatch', 'Prometheus', 'Grafana', 'Sentry'] },
+  { name: 'Data & messaging', note: 'The moving parts', items: ['Elasticsearch', 'RabbitMQ', 'Redis'] },
+  { name: 'Code', note: 'Automate the boring bits', items: ['Python', 'Bash'] },
 ]
 // const NOW_ITEMS = [
 //   { tag: 'Build', d: 'Devsecops cicd pipeline',t: 'In progress' },
@@ -238,19 +228,34 @@ export function ZineNow() {
 }
 
 export function ZineStack() {
+  // A soft spotlight follows the cursor inside each card.
+  const spotlight = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+  }
   return (
     <section className="stack3">
       <div className="meta" style={{ marginBottom: '24px', color: 'var(--accent-2)' }}>§ 03 / Toolbox</div>
       <h2>The <em>stack.</em></h2>
       <div className="stack3-grid">
-        {STACK.map(cat => (
-          <div key={cat.name} className="cat">
-            <h4>{cat.name}</h4>
-            <ul>
-              {cat.items.map(item => <li key={item}>{item}</li>)}
-            </ul>
-          </div>
-        ))}
+        {STACK.map((cat, i) => {
+          const count = cat.items.length + (cat.lead ? 1 : 0)
+          return (
+            <article key={cat.name} className={`stack-card${cat.lead ? ' stack-card--lead' : ''}`} onPointerMove={spotlight}>
+              <header className="stack-card-top">
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                <span>{count} {count === 1 ? 'tool' : 'tools'}</span>
+              </header>
+              <h3>{cat.name}</h3>
+              <p className="stack-card-note">{cat.note}</p>
+              {cat.lead && <div className="stack-card-lead">{cat.lead}</div>}
+              <ul>
+                {cat.items.map(item => <li key={item}>{item}</li>)}
+              </ul>
+            </article>
+          )
+        })}
       </div>
     </section>
   )

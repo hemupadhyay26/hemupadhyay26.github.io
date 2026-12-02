@@ -931,44 +931,91 @@ html.preloading .np .eq i {
 
 .stack3-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
 }
 
-.stack3 .cat h4 {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+/* Skill cards: hairline frame, soft spotlight that follows the cursor. */
+.stack-card {
+  --mx: 50%;
+  --my: 0%;
+  --line: color-mix(in oklab, currentColor 13%, transparent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 26px 26px 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(420px circle at var(--mx) var(--my), color-mix(in oklab, var(--accent-2) 10%, transparent), transparent 60%),
+    color-mix(in oklab, currentColor 3%, transparent);
+  transition: border-color .35s ease, transform .35s ease;
+}
+.stack-card:hover {
+  border-color: color-mix(in oklab, var(--accent-2) 45%, transparent);
+  transform: translateY(-2px);
+}
+.stack-card--lead { grid-column: span 2; }
+
+.stack-card-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  font: 400 11px var(--mono);
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--accent-2);
-  margin-bottom: 16px;
 }
-
-.stack3 .cat ul {
-  list-style: none;
-}
-
-.stack3 .cat li {
+.stack-card-top span:last-child { color: color-mix(in oklab, currentColor 50%, transparent); }
+.stack-card h3 {
   font-family: var(--serif);
-  font-size: 22px;
-  padding: 8px 0;
-  border-bottom: 1px solid color-mix(in oklab, var(--paper) 20%, transparent);
-  transition: padding .3s;
-  cursor: default;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
-
-.stack3 .cat li:hover {
-  padding-left: 8px;
-  color: var(--accent-2);
+.stack-card-note {
+  font: 400 12px var(--mono);
+  letter-spacing: .04em;
+  color: color-mix(in oklab, currentColor 55%, transparent);
+  margin-bottom: 18px;
+}
+/* The featured card leads with its main tool, set large. */
+.stack-card-lead {
+  font-family: var(--serif);
   font-style: italic;
+  font-weight: 300;
+  font-size: 88px;
+  line-height: .9;
+  letter-spacing: -0.04em;
+  color: var(--accent-2);
+  margin: 4px 0 22px;
 }
-
-[data-theme="dark"] .stack3 .cat li {
-  border-bottom-color: var(--rule);
+.stack-card ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
 }
-
-[data-theme="dark"] .stack3 .cat li:hover {
-  color: var(--accent);
+.stack-card li {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.2;
+  cursor: default;
+  transition: border-color .25s, color .25s, background .25s;
+}
+.stack-card li:hover {
+  border-color: color-mix(in oklab, var(--accent-2) 60%, transparent);
+  color: var(--accent-2);
+  background: color-mix(in oklab, var(--accent-2) 8%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-card, .stack-card:hover { transition: none; transform: none; }
 }
 
 /* Experience */
@@ -1687,12 +1734,13 @@ html.preloading .np .eq i {
 
   .stack3-grid {
     grid-template-columns: 1fr !important;
-    gap: 24px;
+    gap: 12px;
   }
 
-  .stack3 .cat li {
-    font-size: 18px;
-  }
+  .stack-card--lead { grid-column: auto; }
+  .stack-card { padding: 22px 20px 24px; }
+  .stack-card-lead { font-size: 64px; }
+  .stack-card li { font-size: 15px; padding: 6px 12px; }
 
   /* Experience */
   .exp3 {
