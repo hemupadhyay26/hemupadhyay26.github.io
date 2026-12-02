@@ -180,7 +180,7 @@ export function ZineAbout() {
       </div>
       <div className="right">
         <p>
-          Two years in production — hosting containerised services on <em>AWS ECS and EC2</em>,
+          Three years in production — hosting containerised services on <em>AWS ECS and EC2</em>,
           provisioning infrastructure with <em>Terraform</em>, and wiring GitHub Actions
           so deployments ship themselves instead of waiting on someone.
         </p>
