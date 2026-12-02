@@ -929,90 +929,117 @@ html.preloading .np .eq i {
   color: var(--accent-2);
 }
 
+/* Masonry of soft cards: logo badges first, then the group name and a line about it. */
 .stack3-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  columns: 3;
+  column-gap: 16px;
 }
-
-/* Skill cards: no outlines, just a soft tint, with a spotlight that follows the cursor. */
 .stack-card {
-  --mx: 50%;
-  --my: 0%;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 28px 28px 30px;
+  break-inside: avoid;
+  margin-bottom: 16px;
+  padding: 26px 26px 28px;
   border-radius: 22px;
-  background:
-    radial-gradient(460px circle at var(--mx) var(--my), color-mix(in oklab, var(--accent-2) 11%, transparent), transparent 62%),
-    color-mix(in oklab, currentColor 4.5%, transparent);
+  /* Flat, quiet tint like the reference: no glow. */
+  background: color-mix(in oklab, currentColor 5%, transparent);
   cursor: pointer;
-  transition: background-color .35s ease, transform .35s ease;
+  transition: transform .35s ease, background-color .35s ease;
 }
-.stack-card--lead { grid-column: span 2; }
-
-.stack-card-top {
+.stack-badges {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  font: 400 11px var(--mono);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--accent-2);
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
 }
-.stack-card-top span:last-child { color: color-mix(in oklab, currentColor 50%, transparent); }
-.stack-card h3 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 30px;
-  line-height: 1.05;
+.tool-badge {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: color-mix(in oklab, #000 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 8%, transparent);
+  transition: transform .3s ease, background-color .3s ease;
+}
+.tool-badge svg { width: 26px; height: 26px; }
+/* Name bubble: pops up instantly above the logo on hover or keyboard focus. */
+.tool-badge { position: relative; outline: none; }
+.tool-badge:focus-visible { box-shadow: 0 0 0 2px var(--accent-2); }
+.tool-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  z-index: 5;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #f5efe8;
+  color: #141010;
+  font: 500 12px var(--sans, system-ui);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(.6);
+  transform-origin: 50% 100%;
+  transition: opacity .15s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+.tool-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  border: 5px solid transparent;
+  border-top-color: #f5efe8;
+  transform: translateX(-50%);
+}
+.tool-badge:hover .tool-bubble,
+.tool-badge:focus-visible .tool-bubble {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) scale(1);
+}
+/* Logos sit muted and soft until you point at one. */
+.tool-badge > :not(.tool-bubble) {
+  filter: saturate(.5) brightness(.82);
+  opacity: .9;
+  transition: filter .3s ease, opacity .3s ease;
+}
+.tool-badge-text {
+  font: 700 15px var(--sans, system-ui);
   letter-spacing: -0.02em;
+  color: #ffffff;
 }
-.stack-card-note {
-  font: 400 12px var(--mono);
-  letter-spacing: .04em;
-  color: color-mix(in oklab, currentColor 55%, transparent);
-  margin-bottom: 18px;
-}
-/* The featured card leads with its main tool, set large. */
-.stack-card-lead {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 300;
-  font-size: 88px;
-  line-height: .9;
-  letter-spacing: -0.04em;
-  color: var(--accent-2);
-  margin: 4px 0 22px;
-}
-.stack-card ul {
+.stack-pills {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: auto;
+  margin: -6px 0 22px;
 }
-/* Chips: softly filled, no borders. */
-.stack-card li {
-  padding: 8px 15px;
+.stack-pills li {
+  padding: 7px 14px;
   border-radius: 999px;
-  background: color-mix(in oklab, currentColor 7%, transparent);
+  background: color-mix(in oklab, #000 45%, transparent);
+  font-size: 13px;
+}
+.stack-card h3 {
   font-family: var(--serif);
-  font-size: 17px;
-  line-height: 1.2;
-  transition: color .25s, background-color .25s;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.stack-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: color-mix(in oklab, currentColor 62%, transparent);
 }
 @media (hover: hover) {
-  .stack-card:hover { transform: translateY(-3px); }
-  .stack-card li:hover {
-    color: var(--accent-2);
-    background: color-mix(in oklab, var(--accent-2) 14%, transparent);
-  }
+  .stack-card:hover { transform: translateY(-3px); background: color-mix(in oklab, currentColor 7%, transparent); }
+  .tool-badge:hover { transform: translateY(-2px) scale(1.06); }
+  .tool-badge:hover > :not(.tool-bubble) { filter: none; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stack-card { transition: none; }
-  .stack-card:hover { transform: none; }
+  .stack-card, .tool-badge { transition: none; }
+  .stack-card:hover, .tool-badge:hover { transform: none; }
 }
 
 /* Experience */
@@ -1576,7 +1603,7 @@ html.preloading .np .eq i {
     grid-template-columns: 1fr !important;
   }
 
-  .stack3-grid { grid-template-columns: 1fr 1fr !important; }
+  .stack3-grid { columns: 2; }
 
   .exp-entry { grid-template-columns: 1fr; gap: 18px; }
   .exp-year { flex-direction: row; align-items: baseline; gap: 16px; }
@@ -1778,11 +1805,10 @@ html.preloading .np .eq i {
     margin-bottom: 32px;
   }
 
-  .stack3-grid { grid-template-columns: 1fr !important; gap: 12px; }
-  .stack-card--lead { grid-column: auto; }
-  .stack-card { padding: 22px 20px 24px; }
-  .stack-card-lead { font-size: 64px; }
-  .stack-card li { font-size: 15px; padding: 7px 13px; }
+  .stack3-grid { columns: 1; }
+  .stack-card { padding: 22px 20px 24px; margin-bottom: 12px; }
+  .tool-badge { width: 50px; height: 50px; }
+  .tool-badge svg { width: 23px; height: 23px; }
 
   /* Experience */
   .exp3 {

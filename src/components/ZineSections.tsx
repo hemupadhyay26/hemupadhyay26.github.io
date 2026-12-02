@@ -3,6 +3,8 @@ import { experienceCards, education, emailAddress, socialLinks, resumeFile } fro
 import { AnimateIcon } from './animate-ui/icons/icon'
 import { ArrowUp } from './animate-ui/icons/arrow-up'
 import { ZineGlobe } from './ZineGlobe'
+import { Activity, Waypoints } from 'lucide-react'
+import { LOGOS } from '../data/stackLogos'
 import Scanner from './reactbits/Scanner'
 import { PageMascot } from './PageMascot'
 const ABOUT_TAGS = ['DevOps', 'AWS', 'ECS / EC2', 'Terraform', 'Sentry', 'CI/CD', 'Cost Optimization', 'Monitoring']
@@ -17,14 +19,85 @@ const MARQUEE_MAX_BOOST = 1400
 // back to resting speed over roughly a second instead of snapping back.
 const MARQUEE_BOOST_DECAY_RATE = 2.2
 
-// Same tools as before, regrouped so the cards balance. `note` is a one-line tagline.
-const STACK = [
-  { name: 'Cloud', note: 'Where everything runs', lead: 'AWS', items: ['Terraform', 'Docker', 'Cost optimization'] },
-  { name: 'Delivery', note: 'Code to production', items: ['GitHub Actions', 'CI/CD', 'Gitea', 'DevSecOps'] },
-  { name: 'Observability', note: 'Knowing before users do', items: ['CloudWatch', 'Prometheus', 'Grafana', 'Sentry'] },
-  { name: 'Data & messaging', note: 'The moving parts', items: ['Elasticsearch', 'RabbitMQ', 'Redis'] },
-  { name: 'Code', note: 'Automate the boring bits', items: ['Python', 'Bash'] },
+// The same tools as before. Tools with a logo get a badge; practices are text pills.
+// `logo` is a key in LOGOS (Simple Icons), a key in ICONS (Lucide stand-ins for logos Simple Icons lacks),
+// or 'aws', which shows as a text badge.
+type StackTool = { name: string; logo: string }
+const STACK: { name: string; desc: string; tools: StackTool[]; pills?: string[] }[] = [
+  {
+    name: 'Cloud & Infrastructure',
+    desc: 'Running production on AWS, with infrastructure written as code and services shipped in containers.',
+    tools: [{ name: 'AWS', logo: 'aws' }, { name: 'Terraform', logo: 'terraform' }, { name: 'Docker', logo: 'docker' }],
+    pills: ['Cost optimization'],
+  },
+  {
+    name: 'CI/CD & Delivery',
+    desc: 'Pipelines that test, scan and ship on their own, from the first commit to production.',
+    tools: [{ name: 'GitHub Actions', logo: 'githubactions' }, { name: 'Gitea', logo: 'gitea' }],
+    pills: ['CI/CD', 'DevSecOps'],
+  },
+  {
+    name: 'Observability',
+    desc: 'Metrics, dashboards, alerts and LLM traces that flag trouble before users notice it.',
+    tools: [
+      { name: 'CloudWatch', logo: 'cloudwatch' }, { name: 'Prometheus', logo: 'prometheus' },
+      { name: 'Grafana', logo: 'grafana' }, { name: 'Sentry', logo: 'sentry' }, { name: 'Langfuse', logo: 'langfuse' },
+    ],
+  },
+  {
+    name: 'Databases & Messaging',
+    desc: 'The databases, search, caching and queueing layers that keep services fast and decoupled.',
+    tools: [
+      { name: 'PostgreSQL', logo: 'postgresql' }, { name: 'MongoDB', logo: 'mongodb' },
+      { name: 'Elasticsearch', logo: 'elasticsearch' }, { name: 'RabbitMQ', logo: 'rabbitmq' }, { name: 'Redis', logo: 'redis' },
+    ],
+  },
+  {
+    name: 'Version Control',
+    desc: 'Clean history, reviewed changes and branches that keep everyone shipping together.',
+    tools: [{ name: 'Git', logo: 'git' }, { name: 'GitHub', logo: 'github' }],
+  },
+  {
+    name: 'Web Development',
+    desc: 'Building the web side too, from markup and styling to React front ends and Node.js or FastAPI services.',
+    tools: [
+      { name: 'HTML', logo: 'html5' }, { name: 'CSS', logo: 'css' }, { name: 'JavaScript', logo: 'javascript' },
+      { name: 'React', logo: 'react' }, { name: 'Node.js', logo: 'nodedotjs' }, { name: 'FastAPI', logo: 'fastapi' },
+    ],
+  },
+  {
+    name: 'Scripting & Automation',
+    desc: 'Python and shell scripts that take repetitive ops work off the table.',
+    tools: [{ name: 'Python', logo: 'python' }, { name: 'Bash', logo: 'gnubash' }],
+  },
 ]
+
+// Simple Icons has no CloudWatch or Langfuse logo, so these use a fitting Lucide icon.
+const ICONS = {
+  cloudwatch: { Icon: Activity, color: '#ff9f40' },
+  langfuse: { Icon: Waypoints, color: '#e05fd0' },
+} as const
+
+// A round badge with the tool's logo; the tool name is its alt text and pops up as a bubble.
+function ToolBadge({ tool }: { tool: StackTool }) {
+  const logo = LOGOS[tool.logo]
+  const icon = ICONS[tool.logo as keyof typeof ICONS]
+  return (
+    <span className="tool-badge" tabIndex={0}>
+      <span className="tool-bubble" aria-hidden="true">{tool.name}</span>
+      {logo ? (
+        <svg viewBox="0 0 24 24" role="img" aria-label={tool.name} style={{ color: logo.color }}>
+          <title>{tool.name}</title>
+          <path d={logo.path} fill="currentColor" />
+        </svg>
+      ) : icon ? (
+        <icon.Icon role="img" aria-label={tool.name} size={24} strokeWidth={2} style={{ color: icon.color }} />
+      ) : (
+        <span role="img" aria-label={tool.name} className="tool-badge-text">{tool.name.toLowerCase()}</span>
+      )}
+    </span>
+  )
+}
 // const NOW_ITEMS = [
 //   { tag: 'Build', d: 'Devsecops cicd pipeline',t: 'In progress' },
 // ]
@@ -227,13 +300,6 @@ export function ZineNow() {
   )
 }
 
-// A soft spotlight follows the cursor inside each skills card.
-const spotlight = (e: React.PointerEvent<HTMLElement>) => {
-  const r = e.currentTarget.getBoundingClientRect()
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
-}
-
 // "Nov 2025 – Present" -> "1 yr 2 mos" (months counted inclusively, like LinkedIn).
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 function tenure(period: string) {
@@ -256,23 +322,20 @@ export function ZineStack() {
       <div className="meta" style={{ marginBottom: '24px', color: 'var(--accent-2)' }}>§ 03 / Toolbox</div>
       <h2>The <em>stack.</em></h2>
       <div className="stack3-grid">
-        {STACK.map((cat, i) => {
-          const count = cat.items.length + (cat.lead ? 1 : 0)
-          return (
-            <article key={cat.name} className={`stack-card${cat.lead ? ' stack-card--lead' : ''}`} onPointerMove={spotlight}>
-              <header className="stack-card-top">
-                <span>{String(i + 1).padStart(2, '0')}</span>
-                <span>{count} {count === 1 ? 'tool' : 'tools'}</span>
-              </header>
-              <h3>{cat.name}</h3>
-              <p className="stack-card-note">{cat.note}</p>
-              {cat.lead && <div className="stack-card-lead">{cat.lead}</div>}
-              <ul>
-                {cat.items.map(item => <li key={item}>{item}</li>)}
+        {STACK.map(cat => (
+          <article key={cat.name} className="stack-card">
+            <div className="stack-badges">
+              {cat.tools.map(tool => <ToolBadge key={tool.name} tool={tool} />)}
+            </div>
+            {cat.pills && (
+              <ul className="stack-pills">
+                {cat.pills.map(p => <li key={p}>{p}</li>)}
               </ul>
-            </article>
-          )
-        })}
+            )}
+            <h3>{cat.name}</h3>
+            <p className="stack-desc">{cat.desc}</p>
+          </article>
+        ))}
       </div>
     </section>
   )
