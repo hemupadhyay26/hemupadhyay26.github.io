@@ -1038,77 +1038,125 @@ html.preloading .np .eq i {
   color: var(--accent);
 }
 
-.exp3 .row {
-  display: grid;
-  grid-template-columns: 200px 1fr 1fr 100px;
-  gap: 32px;
-  padding: 32px 0;
-  border-top: 1px solid var(--ink);
-  align-items: baseline;
+/* Editorial layout: a big outlined start year beside each role, hairline rules only. */
+.exp-list { --line: color-mix(in oklab, currentColor 16%, transparent); }
+.exp-entry {
   position: relative;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 48px;
+  padding: 44px 0 48px;
+  border-top: 1px solid var(--line);
 }
-
-.exp3 .row:last-child {
-  border-bottom: 1px solid var(--ink);
-}
-
-.exp3 .row::before {
+.exp-entry:last-child { border-bottom: 1px solid var(--line); }
+/* An accent line draws across the top of the row on hover. */
+.exp-entry::before {
   content: "";
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 1px;
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform .6s cubic-bezier(.7, 0, .2, 1);
-  z-index: 0;
-  opacity: .08;
+  transition: transform .7s cubic-bezier(.7, 0, .2, 1);
 }
+.exp-entry:hover::before { transform: scaleX(1); }
 
-.exp3 .row:hover::before {
-  transform: scaleX(1);
-}
-
-.exp3 .row>* {
-  position: relative;
-  z-index: 1;
-}
-
-.exp3 .when {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.exp3 .role {
+.exp-year { display: flex; flex-direction: column; gap: 10px; }
+.exp-year-num {
   font-family: var(--serif);
-  font-size: 30px;
-  font-weight: 400;
+  font-weight: 300;
+  font-size: 112px;
+  line-height: .85;
+  letter-spacing: -0.04em;
+  color: transparent;
+  /* Plain colour var: text outlines ignore color-mix(). */
+  -webkit-text-stroke: 1px var(--ink-3);
+  transition: color .5s ease, -webkit-text-stroke-color .5s ease;
 }
-
-.exp3 .role em {
-  font-style: italic;
-  color: var(--ink-2);
-  font-size: 18px;
-  display: block;
-  margin-top: 2px;
+.exp-entry:hover .exp-year-num,
+.exp-entry--now .exp-year-num {
+  color: var(--accent);
+  -webkit-text-stroke-color: var(--accent);
 }
-
-.exp3 .desc {
-  font-size: 14px;
-  color: var(--ink-2);
-  line-height: 1.55;
-}
-
-.exp3 .loc {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink-3);
-  text-align: left;
+.exp-entry--now:not(:hover) .exp-year-num { color: transparent; }
+.exp-year-to {
+  font: 400 12px var(--mono);
+  letter-spacing: .14em;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  color: color-mix(in oklab, currentColor 55%, transparent);
+}
+.exp-entry--now .exp-year-to { color: var(--accent); }
+
+.exp-body h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.exp-body h3 em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--accent);
+  margin-left: 8px;
+}
+.exp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin: 14px 0 26px;
+  font: 400 11px var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, currentColor 55%, transparent);
+}
+.exp-live { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
+.exp-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: exp-pulse 2.4s ease-out infinite;
+}
+@keyframes exp-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 50%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+
+.exp-points {
+  list-style: none;
+  counter-reset: point;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 44px;
+  max-width: 980px;
+}
+.exp-points li {
+  counter-increment: point;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  font-size: 15px;
+  line-height: 1.65;
+  color: color-mix(in oklab, currentColor 80%, transparent);
+}
+.exp-points li::before {
+  content: counter(point, decimal-leading-zero);
+  font: 400 11px/2.2 var(--mono);
+  color: var(--accent);
+}
+.exp-text {
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: color-mix(in oklab, currentColor 80%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-entry::before, .exp-year-num { transition: none; }
+  .exp-live i { animation: none; }
 }
 
 /* Terminal section */
@@ -1531,10 +1579,9 @@ html.preloading .np .eq i {
     grid-template-columns: 1fr 1fr !important;
   }
 
-  .exp3 .row {
-    grid-template-columns: 1fr !important;
-    gap: 8px;
-  }
+  .exp-entry { grid-template-columns: 1fr; gap: 18px; }
+  .exp-year { flex-direction: row; align-items: baseline; gap: 16px; }
+  .exp-points { grid-template-columns: 1fr; }
 
   .works3-grid>* {
     grid-column: span 12 !important;
@@ -1752,13 +1799,12 @@ html.preloading .np .eq i {
     margin-bottom: 32px;
   }
 
-  .exp3 .role {
-    font-size: 22px;
-  }
-
-  .exp3 .desc {
-    font-size: 13px;
-  }
+  .exp-entry { padding: 32px 0 36px; }
+  .exp-year-num { font-size: 64px; }
+  .exp-body h3 { font-size: 28px; }
+  .exp-body h3 em { display: block; margin: 4px 0 0; font-size: 22px; }
+  .exp-meta { gap: 6px 14px; margin: 12px 0 20px; }
+  .exp-points li, .exp-text { font-size: 14px; }
 
   /* Terminal */
   .term-sec {

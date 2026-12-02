@@ -227,13 +227,30 @@ export function ZineNow() {
   )
 }
 
-export function ZineStack() {
-  // A soft spotlight follows the cursor inside each card.
-  const spotlight = (e: React.PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+// A soft spotlight follows the cursor inside the skills and experience cards.
+const spotlight = (e: React.PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+}
+
+// "Nov 2025 – Present" -> "1 yr 2 mos" (months counted inclusively, like LinkedIn).
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+function tenure(period: string) {
+  const [from, to] = period.split(/\s*[–-]\s*/)
+  const parse = (part: string) => {
+    if (/present/i.test(part)) { const d = new Date(); return d.getFullYear() * 12 + d.getMonth() }
+    const [m, y] = part.trim().split(/\s+/)
+    const mi = MONTHS.indexOf(m.slice(0, 3).toLowerCase())
+    return mi < 0 || !y ? NaN : Number(y) * 12 + mi
   }
+  const total = parse(to ?? '') - parse(from) + 1
+  if (!Number.isFinite(total) || total <= 0) return null
+  const y = Math.floor(total / 12), m = total % 12
+  return [y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`].filter(Boolean).join(' ')
+}
+
+export function ZineStack() {
   return (
     <section className="stack3">
       <div className="meta" style={{ marginBottom: '24px', color: 'var(--accent-2)' }}>§ 03 / Toolbox</div>
@@ -269,46 +286,62 @@ export function ZineExp() {
 
       <h2>Where I've <em>been.</em></h2>
 
-      <div>
-        {experienceCards.map(exp => (
-          <div key={`${exp.company}-${exp.period}`} className="row reveal">
-            <div className="when">{exp.period}</div>
+      <div className="exp-list">
+        {experienceCards.map(exp => {
+          const current = /present/i.test(exp.period)
+          const [from, to] = exp.period.split(/\s*[–-]\s*/)
+          const length = tenure(exp.period)
+          return (
+            <article key={`${exp.company}-${exp.period}`} className={`exp-entry reveal${current ? ' exp-entry--now' : ''}`}>
+              <div className="exp-year" aria-hidden="true">
+                <span className="exp-year-num">{from.match(/\d{4}/)?.[0]}</span>
+                <span className="exp-year-to">→ {current ? 'Now' : to?.match(/\d{4}/)?.[0]}</span>
+              </div>
+              <div className="exp-body">
+                <h3>{exp.role} <em>{exp.company}</em></h3>
+                <p className="exp-meta">
+                  {current && <span className="exp-live"><i aria-hidden="true" />Current</span>}
+                  <span>{exp.period}</span>
+                  {length && <span>{length}</span>}
+                  <span>{exp.location}</span>
+                </p>
+                {exp.bullets.length > 0 ? (
+                  <ol className="exp-points">
+                    {exp.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                  </ol>
+                ) : (
+                  <p className="exp-text">{exp.role} at {exp.company}.</p>
+                )}
+              </div>
+            </article>
+          )
+        })}
 
-            <div className="role">
-              {exp.role} <em>{exp.company}</em>
-            </div>
-
-            <div className="desc">
-              {exp.bullets.length > 0 ? (
-                <ul>
-                  {exp.bullets.map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
-              ) : (
-                `${exp.role} at ${exp.company}.`
-              )}
-            </div>
-
-            <div className="loc">{exp.location}</div>
-          </div>
-        ))}
-
-        {education.map(edu => (
-          <div key={edu.title} className="row reveal">
-            <div className="when">{edu.period}</div>
-
-            <div className="role">
-              B.Tech, CSE <em>{edu.institution}</em>
-            </div>
-
-            <div className="desc">
-              {edu.description}
-            </div>
-
-            <div className="loc">{edu.loc}</div>
-          </div>
-        ))}
+        {education.map(edu => {
+          // Pull the honours and CGPA out of the description into the meta line.
+          const cgpa = edu.description.match(/CGPA of ([\d.]+\/\d+)/)?.[1]
+          const honours = /first class/i.test(edu.description)
+          const text = edu.description.replace(/\s*Graduated.*$/, '') // that last sentence is shown in the meta line
+          const [from, to] = edu.period.split(/\s*[–-]\s*/)
+          return (
+            <article key={edu.title} className="exp-entry reveal">
+              <div className="exp-year" aria-hidden="true">
+                <span className="exp-year-num">{from}</span>
+                <span className="exp-year-to">→ {to}</span>
+              </div>
+              <div className="exp-body">
+                <h3>B.Tech, CSE <em>{edu.institution}</em></h3>
+                <p className="exp-meta">
+                  <span>Education</span>
+                  {honours && <span>First Class Honours</span>}
+                  {cgpa && <span>CGPA {cgpa}</span>}
+                  <span>{edu.loc}</span>
+                </p>
+                <p className="exp-text">{text}</p>
+              </div>
+            </article>
+          )
+        })}
       </div>
     </section>
   )
