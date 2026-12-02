@@ -932,29 +932,23 @@ html.preloading .np .eq i {
 .stack3-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 14px;
 }
 
-/* Skill cards: hairline frame, soft spotlight that follows the cursor. */
+/* Skill cards: no outlines, just a soft tint, with a spotlight that follows the cursor. */
 .stack-card {
   --mx: 50%;
   --my: 0%;
-  --line: color-mix(in oklab, currentColor 13%, transparent);
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 26px 26px 28px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  padding: 28px 28px 30px;
+  border-radius: 22px;
   background:
-    radial-gradient(420px circle at var(--mx) var(--my), color-mix(in oklab, var(--accent-2) 10%, transparent), transparent 60%),
-    color-mix(in oklab, currentColor 3%, transparent);
-  transition: border-color .35s ease, transform .35s ease;
-}
-.stack-card:hover {
-  border-color: color-mix(in oklab, var(--accent-2) 45%, transparent);
-  transform: translateY(-2px);
+    radial-gradient(460px circle at var(--mx) var(--my), color-mix(in oklab, var(--accent-2) 11%, transparent), transparent 62%),
+    color-mix(in oklab, currentColor 4.5%, transparent);
+  cursor: pointer;
+  transition: background-color .35s ease, transform .35s ease;
 }
 .stack-card--lead { grid-column: span 2; }
 
@@ -999,23 +993,26 @@ html.preloading .np .eq i {
   gap: 8px;
   margin-top: auto;
 }
+/* Chips: softly filled, no borders. */
 .stack-card li {
-  padding: 7px 14px;
-  border: 1px solid var(--line);
+  padding: 8px 15px;
   border-radius: 999px;
+  background: color-mix(in oklab, currentColor 7%, transparent);
   font-family: var(--serif);
   font-size: 17px;
   line-height: 1.2;
-  cursor: default;
-  transition: border-color .25s, color .25s, background .25s;
+  transition: color .25s, background-color .25s;
 }
-.stack-card li:hover {
-  border-color: color-mix(in oklab, var(--accent-2) 60%, transparent);
-  color: var(--accent-2);
-  background: color-mix(in oklab, var(--accent-2) 8%, transparent);
+@media (hover: hover) {
+  .stack-card:hover { transform: translateY(-3px); }
+  .stack-card li:hover {
+    color: var(--accent-2);
+    background: color-mix(in oklab, var(--accent-2) 14%, transparent);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stack-card, .stack-card:hover { transition: none; transform: none; }
+  .stack-card { transition: none; }
+  .stack-card:hover { transform: none; }
 }
 
 /* Experience */
@@ -1047,6 +1044,7 @@ html.preloading .np .eq i {
   gap: 48px;
   padding: 44px 0 48px;
   border-top: 1px solid var(--line);
+  cursor: pointer;
 }
 .exp-entry:last-child { border-bottom: 1px solid var(--line); }
 /* An accent line draws across the top of the row on hover. */
@@ -1062,7 +1060,9 @@ html.preloading .np .eq i {
   transform-origin: left;
   transition: transform .7s cubic-bezier(.7, 0, .2, 1);
 }
-.exp-entry:hover::before { transform: scaleX(1); }
+@media (hover: hover) {
+  .exp-entry:hover::before { transform: scaleX(1); }
+}
 
 .exp-year { display: flex; flex-direction: column; gap: 10px; }
 .exp-year-num {
@@ -1076,12 +1076,13 @@ html.preloading .np .eq i {
   -webkit-text-stroke: 1px var(--ink-3);
   transition: color .5s ease, -webkit-text-stroke-color .5s ease;
 }
-.exp-entry:hover .exp-year-num,
-.exp-entry--now .exp-year-num {
-  color: var(--accent);
-  -webkit-text-stroke-color: var(--accent);
+.exp-entry--now .exp-year-num { -webkit-text-stroke-color: var(--accent); }
+@media (hover: hover) {
+  .exp-entry:hover .exp-year-num {
+    color: var(--accent);
+    -webkit-text-stroke-color: var(--accent);
+  }
 }
-.exp-entry--now:not(:hover) .exp-year-num { color: transparent; }
 .exp-year-to {
   font: 400 12px var(--mono);
   letter-spacing: .14em;
@@ -1575,9 +1576,7 @@ html.preloading .np .eq i {
     grid-template-columns: 1fr !important;
   }
 
-  .stack3-grid {
-    grid-template-columns: 1fr 1fr !important;
-  }
+  .stack3-grid { grid-template-columns: 1fr 1fr !important; }
 
   .exp-entry { grid-template-columns: 1fr; gap: 18px; }
   .exp-year { flex-direction: row; align-items: baseline; gap: 16px; }
@@ -1779,15 +1778,11 @@ html.preloading .np .eq i {
     margin-bottom: 32px;
   }
 
-  .stack3-grid {
-    grid-template-columns: 1fr !important;
-    gap: 12px;
-  }
-
+  .stack3-grid { grid-template-columns: 1fr !important; gap: 12px; }
   .stack-card--lead { grid-column: auto; }
   .stack-card { padding: 22px 20px 24px; }
   .stack-card-lead { font-size: 64px; }
-  .stack-card li { font-size: 15px; padding: 6px 12px; }
+  .stack-card li { font-size: 15px; padding: 7px 13px; }
 
   /* Experience */
   .exp3 {

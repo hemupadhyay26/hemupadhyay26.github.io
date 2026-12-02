@@ -227,7 +227,7 @@ export function ZineNow() {
   )
 }
 
-// A soft spotlight follows the cursor inside the skills and experience cards.
+// A soft spotlight follows the cursor inside each skills card.
 const spotlight = (e: React.PointerEvent<HTMLElement>) => {
   const r = e.currentTarget.getBoundingClientRect()
   e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
