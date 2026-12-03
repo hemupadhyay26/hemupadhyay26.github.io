@@ -929,14 +929,20 @@ html.preloading .np .eq i {
   color: var(--accent-2);
 }
 
-/* Masonry of soft cards: logo badges first, then the group name and a line about it. */
+/* Masonry of soft cards: logo badges first, then the group name and a line about it.
+   Columns are real boxes (filled in ZineStack), so the name bubbles never get split. */
 .stack3-grid {
-  columns: 3;
-  column-gap: 16px;
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 .stack-card {
-  break-inside: avoid;
-  margin-bottom: 16px;
   padding: 26px 26px 28px;
   border-radius: 22px;
   /* Flat, quiet tint like the reference: no glow. */
@@ -1603,7 +1609,6 @@ html.preloading .np .eq i {
     grid-template-columns: 1fr !important;
   }
 
-  .stack3-grid { columns: 2; }
 
   .exp-entry { grid-template-columns: 1fr; gap: 18px; }
   .exp-year { flex-direction: row; align-items: baseline; gap: 16px; }
@@ -1805,8 +1810,8 @@ html.preloading .np .eq i {
     margin-bottom: 32px;
   }
 
-  .stack3-grid { columns: 1; }
-  .stack-card { padding: 22px 20px 24px; margin-bottom: 12px; }
+  .stack3-grid, .stack-col { gap: 12px; }
+  .stack-card { padding: 22px 20px 24px; }
   .tool-badge { width: 50px; height: 50px; }
   .tool-badge svg { width: 23px; height: 23px; }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { experienceCards, education, emailAddress, socialLinks, resumeFile } from '../data'
 import { AnimateIcon } from './animate-ui/icons/icon'
 import { ArrowUp } from './animate-ui/icons/arrow-up'
@@ -316,25 +316,52 @@ function tenure(period: string) {
   return [y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`].filter(Boolean).join(' ')
 }
 
+// Masonry with real column boxes. CSS multi-column split anything that stuck out
+// past a column's top edge (the logo name bubbles) into the next column.
+const COLUMN_QUERIES = ['(min-width: 901px)', '(min-width: 641px)']
+const subscribeColumns = (cb: () => void) => {
+  const lists = COLUMN_QUERIES.map(q => window.matchMedia(q))
+  lists.forEach(l => l.addEventListener('change', cb))
+  return () => lists.forEach(l => l.removeEventListener('change', cb))
+}
+const columnCount = () => (window.matchMedia(COLUMN_QUERIES[0]).matches ? 3 : window.matchMedia(COLUMN_QUERIES[1]).matches ? 2 : 1)
+
+// Fill columns in order, always into the currently shortest one (by a rough card height).
+function toColumns<T extends { tools: unknown[]; pills?: unknown[]; desc: string }>(items: T[], count: number) {
+  const cols: T[][] = Array.from({ length: count }, () => [])
+  const heights = new Array(count).fill(0)
+  for (const item of items) {
+    const i = heights.indexOf(Math.min(...heights))
+    cols[i].push(item)
+    heights[i] += 3 + Math.ceil(item.tools.length / 5) + (item.pills ? 1 : 0) + item.desc.length / 70
+  }
+  return cols
+}
+
 export function ZineStack() {
+  const count = useSyncExternalStore(subscribeColumns, columnCount)
   return (
     <section className="stack3">
       <div className="meta" style={{ marginBottom: '24px', color: 'var(--accent-2)' }}>§ 03 / Toolbox</div>
       <h2>The <em>stack.</em></h2>
-      <div className="stack3-grid">
-        {STACK.map(cat => (
-          <article key={cat.name} className="stack-card">
-            <div className="stack-badges">
-              {cat.tools.map(tool => <ToolBadge key={tool.name} tool={tool} />)}
-            </div>
-            {cat.pills && (
-              <ul className="stack-pills">
-                {cat.pills.map(p => <li key={p}>{p}</li>)}
-              </ul>
-            )}
-            <h3>{cat.name}</h3>
-            <p className="stack-desc">{cat.desc}</p>
-          </article>
+      <div className="stack3-grid" style={{ gridTemplateColumns: `repeat(${count}, 1fr)` }}>
+        {toColumns(STACK, count).map((col, c) => (
+          <div key={c} className="stack-col">
+            {col.map(cat => (
+              <article key={cat.name} className="stack-card">
+                <div className="stack-badges">
+                  {cat.tools.map(tool => <ToolBadge key={tool.name} tool={tool} />)}
+                </div>
+                {cat.pills && (
+                  <ul className="stack-pills">
+                    {cat.pills.map(p => <li key={p}>{p}</li>)}
+                  </ul>
+                )}
+                <h3>{cat.name}</h3>
+                <p className="stack-desc">{cat.desc}</p>
+              </article>
+            ))}
+          </div>
         ))}
       </div>
     </section>
