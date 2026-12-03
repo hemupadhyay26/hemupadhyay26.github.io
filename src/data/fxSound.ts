@@ -7,16 +7,13 @@ import crackersUrl from '../assets/audio/diwali-crackers.mp3'
 // synthesised except the two ambient loops (snowy wind and monsoon rain, recorded
 // seamless loops), the recorded thunderclap that lightning uses, and recorded
 // cracker bangs for Diwali firework bursts.
-// Off by default; the visitor's choice is saved in localStorage so it survives
-// refreshes and later visits. Browsers only allow sound after a click, and the
-// toggle button is that click.
+// Sound is off on every visit, and the button says so; only clicking it turns
+// sound on. (Restoring a saved "on" made the button claim sound was playing while
+// the browser was still blocking audio until the visitor clicked.)
 
-const KEY = 'hero-fx-sound'
 type Loop = 'wind' | 'rain'
 
-let enabled = (() => {
-  try { return localStorage.getItem(KEY) === 'on' } catch { return false }
-})()
+let enabled = false
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let mute: GainNode | null = null // last stage before the speakers; the on/off switch
@@ -61,16 +58,6 @@ function audio() {
   return { ac: ctx, out: master!, full: mute!, buf: noise! }
 }
 
-// After a refresh with sound saved as on, browsers keep audio paused until the
-// visitor interacts; the first click or key press anywhere starts it.
-const unlock = () => {
-  if (enabled) { audio(); syncLoops() }
-  window.removeEventListener('pointerdown', unlock)
-  window.removeEventListener('keydown', unlock)
-}
-window.addEventListener('pointerdown', unlock)
-window.addEventListener('keydown', unlock)
-
 export const isSoundOn = () => enabled
 
 export function onSoundChange(cb: (on: boolean) => void) {
@@ -80,7 +67,6 @@ export function onSoundChange(cb: (on: boolean) => void) {
 
 export function setSound(on: boolean) {
   enabled = on
-  try { localStorage.setItem(KEY, on ? 'on' : 'off') } catch { /* private mode: just don't remember */ }
   if (on) {
     const { ac, full } = audio()
     full.gain.setTargetAtTime(1, ac.currentTime, 0.05)
