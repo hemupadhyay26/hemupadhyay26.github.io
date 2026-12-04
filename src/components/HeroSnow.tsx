@@ -45,6 +45,29 @@ function drawTree(ctx: CanvasRenderingContext2D, { x, y, h }: Tree) {
   }
 }
 
+// A wrapped present standing on y, centred on x, `size` px square.
+function drawGift(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, box: string, ribbon: string) {
+  const l = x - size / 2
+  const top = y - size
+  ctx.fillStyle = box
+  ctx.fillRect(l, top, size, size)
+  ctx.fillStyle = 'rgba(0,0,0,0.18)' // shaded right side
+  ctx.fillRect(x + size * 0.2, top, size * 0.3, size)
+  ctx.fillStyle = box
+  ctx.fillRect(l - size * 0.08, top - size * 0.22, size * 1.16, size * 0.26) // lid
+  ctx.fillStyle = ribbon
+  ctx.fillRect(x - size * 0.09, top - size * 0.22, size * 0.18, size * 1.22)
+  ctx.fillRect(l, top + size * 0.35, size, size * 0.16)
+  // Bow: two loops and a knot.
+  ctx.beginPath()
+  ctx.ellipse(x - size * 0.2, top - size * 0.34, size * 0.2, size * 0.12, -0.5, 0, Math.PI * 2)
+  ctx.ellipse(x + size * 0.2, top - size * 0.34, size * 0.2, size * 0.12, 0.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(x, top - size * 0.26, size * 0.08, 0, Math.PI * 2)
+  ctx.fill()
+}
+
 function drawSnowman(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
   const ball = (cy: number, r: number) => {
     const g = ctx.createRadialGradient(x - r * 0.35, cy - r * 0.4, r * 0.1, x, cy, r)
@@ -125,6 +148,7 @@ export function HeroSnow({ ready }: { ready: boolean }) {
     const flakes: Flake[] = []
     let trees: Tree[] = []
     let snowman: { x: number; y: number; s: number } | null = null
+    let gifts: { x: number; y: number } | null = null // presents under a tree
     let raf = 0
     let running = false
     let last = performance.now()
@@ -180,12 +204,14 @@ export function HeroSnow({ ready }: { ready: boolean }) {
       const player = hero.querySelector<HTMLElement>('.np-hero')?.getBoundingClientRect()
       const nextTrees: Tree[] = []
       snowman = null
+      gifts = null
       if (player && player.width > 8) {
         const l = player.left - box.left
         const w = player.width
         const t = player.top - box.top + 1
-        for (const [f, h] of [[0.1, 26], [0.16, 34], [0.22, 22], [0.9, 28]] as const) nextTrees.push({ x: l + w * f, y: t, h })
+        for (const [f, h] of [[0.1, 26], [0.16, 34], [0.22, 22], [0.9, 46]] as const) nextTrees.push({ x: l + w * f, y: t, h })
         snowman = { x: l + w * 0.78, y: t, s: 46 }
+        gifts = { x: l + w * 0.9, y: t } // at the foot of the tree right of the snowman
       }
       trees = nextTrees
 
@@ -322,6 +348,10 @@ export function HeroSnow({ ready }: { ready: boolean }) {
     const draw = () => {
       ctx.clearRect(0, 0, W, H)
       trees.forEach(tree => drawTree(ctx, tree))
+      if (gifts) {
+        drawGift(ctx, gifts.x - 17, gifts.y, 15, '#c62828', '#f2c14e')
+        drawGift(ctx, gifts.x + 16, gifts.y, 11, '#2e7d32', '#e8e2d6')
+      }
       if (snowman) drawSnowman(ctx, snowman.x, snowman.y, snowman.s)
 
       // Piles: soft blue-white shadow layer, then the bright top.
