@@ -4,6 +4,26 @@ import { resumeFile } from '../data'
 import { SymbioteMorph } from './SymbioteMorph'
 
 /** Temporary design study kept separate from the portfolio sections. */
+// Liquid Glass material, applied to whatever opaque shape is in `goo`: a smoky
+// tint, a thin bright rim, and a specular highlight along the top edge.
+function glass(rim: number) {
+  return <>
+    <feFlood className="glass-tint" result="tint" />
+    <feComposite in="tint" in2="goo" operator="in" result="fill" />
+    <feMorphology in="goo" operator="erode" radius={rim} result="inner" />
+    <feComposite in="goo" in2="inner" operator="out" result="rimMask" />
+    <feFlood floodColor="#fff" floodOpacity=".3" />
+    <feComposite in2="rimMask" operator="in" result="rim" />
+    <feOffset in="goo" dy={rim * 1.6} result="down" />
+    <feComposite in="goo" in2="down" operator="out" />
+    <feGaussianBlur stdDeviation={rim / 2} />
+    <feComposite in2="goo" operator="in" result="topMask" />
+    <feFlood floodColor="#fff" floodOpacity=".8" />
+    <feComposite in2="topMask" operator="in" result="spec" />
+    <feMerge><feMergeNode in="fill" /><feMergeNode in="rim" /><feMergeNode in="spec" /></feMerge>
+  </>
+}
+
 export function ButtonPreview({ idleGapMs = 10000, highlight = false, compact = false }: { idleGapMs?: number; highlight?: boolean; compact?: boolean }) {
   const liquidId = useId().replace(/:/g, '')
   const sectionRef = useRef<HTMLElement>(null)
@@ -193,7 +213,7 @@ export function ButtonPreview({ idleGapMs = 10000, highlight = false, compact = 
   return (
     <section ref={sectionRef} className={`button-preview${highlight ? " button-preview--highlight" : ""}${compact ? " button-preview--nav" : ""}`} aria-label={highlight ? "Highlighted button preview" : "Matte button preview"}>
       {!compact && <div className="button-preview-label">{highlight ? "02 / Subtle highlights" : "01 / Matte · No highlights"}</div>}
-      <svg className="symbiote-threads" aria-hidden="true">
+      <svg className="symbiote-threads" aria-hidden="true" style={compact ? { filter: `url(#${liquidId}-glass)` } : undefined}>
         <defs>
           <linearGradient id={`${liquidId}-skin`} x1="0" y1="0" x2=".7" y2="1">
             <stop offset="0" stopColor="#20252d" />
@@ -218,10 +238,18 @@ export function ButtonPreview({ idleGapMs = 10000, highlight = false, compact = 
             <defs>
               <filter id={liquidId} x="-70%" y="-200%" width="240%" height="500%" colorInterpolationFilters="sRGB">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
-                <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
+                <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+                {compact && glass(2.5)}
+              </filter>
+              <filter id={`${liquidId}-glass`} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+                {/* Merge overlapping strands into one solid shape first, so they share one rim. */}
+                <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" />
+                <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -6" result="goo" />
+                {glass(1.4)}
               </filter>
             </defs>
           </svg>
+          {compact && <span className="symbiote-glass" aria-hidden="true" />}
           <div className="symbiote-liquid" aria-hidden="true" style={{ filter: `url(#${liquidId})` }}>
             <span className="symbiote-body" />
             {Array.from({ length: 8 }, (_, i) => <i key={i} className={`symbiote-drop symbiote-drop-${i}`} />)}
