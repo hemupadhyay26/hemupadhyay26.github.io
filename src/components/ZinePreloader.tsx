@@ -36,6 +36,8 @@ export function ZinePreloader({ onReady }: { onReady: (ready: boolean) => void }
         onReady(true)
       } else {
         setLeaving(true)
+        // Start the hero entrance while the overlay is still fading, so the two overlap.
+        onReady(true)
       }
     })
 

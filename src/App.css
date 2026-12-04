@@ -2097,3 +2097,89 @@ html.preloading .np .eq i {
 @media (prefers-reduced-motion: reduce) {
   .hero-waveform i { animation: none; transform: scaleY(.6); }
 }
+
+/* ============== Hero motion ==============
+   One motion style for the hero ("premium": calm, decelerating, no bounce
+   except a small settle on press). Three durations, four curves.
+   Guided by the motion-design skill: portrait leads the entrance, text
+   follows in a cascade, a slow ambient layer keeps the hero alive. */
+:root {
+  --ease-out: cubic-bezier(.2, .7, .2, 1);       /* signature: entrances, hovers */
+  --ease-in: cubic-bezier(.4, 0, 1, 1);          /* exits speed up as they leave */
+  --ease-inout: cubic-bezier(.4, 0, .2, 1);      /* on-screen moves, ambient loops */
+  --ease-settle: cubic-bezier(.34, 1.4, .64, 1); /* press release: tiny overshoot */
+  --dur-quick: 120ms;
+  --dur-std: 400ms;
+  --dur-slow: 900ms;
+}
+
+/* Loading screen leaves quicker than things arrive, speeding up as it goes. */
+.preloader { transition: opacity 450ms var(--ease-in); }
+
+/* Entrance waits for the loading screen to start leaving (data-ready), so
+   visitors actually see it. The portrait leads, settling from a slight zoom. */
+.hero3 .image-reveal {
+  opacity: 0;
+  transform: scale(1.07);
+  transition: opacity 1.1s var(--ease-out), transform 1.4s var(--ease-out);
+}
+.hero3[data-ready="true"] .image-reveal {
+  opacity: 1;
+  /* Kept 3% oversized so the mouse drift never shows the image's edges. */
+  transform: translate3d(calc(var(--hx, 0) * -10px), calc(var(--hy, 0) * -7px), 0) scale(1.03);
+}
+.hero3 .reveal,
+.hero3 .reveal.in {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.hero3 #hero-title.reveal { transform: translateY(32px); transition-duration: 1.1s; }
+.hero3[data-ready="true"] .reveal { opacity: 1; transform: none; }
+/* Cascade after the portrait: 100–150 ms apart, 450 ms in total. */
+.hero3 .hero-role.reveal { transition-delay: .25s; }
+.hero3 #hero-title.reveal { transition-delay: .35s; }
+.hero3 .hero-intro.reveal { transition-delay: .5s; }
+.hero3 .hero-description.reveal { transition-delay: .6s; }
+.hero3 .hero-actions.reveal { transition-delay: .7s; }
+
+/* Ambient layer: the portrait breathes very slowly. */
+.hero3 .image-reveal-layer { animation: hero-breathe 14s var(--ease-inout) infinite alternate; }
+@keyframes hero-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.025); }
+}
+
+/* "Explore work": quick arrow nudge, red underline draws in from the left. */
+.hero3 .hero-work-link { position: relative; border-bottom-color: rgba(244, 60, 44, .35); }
+.hero3 .hero-work-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: #f43c2c;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-std) var(--ease-out);
+}
+.hero3 .hero-work-link:hover::after,
+.hero3 .hero-work-link:focus-visible::after { transform: scaleX(1); }
+.hero3 .hero-work-link svg { transition: transform var(--dur-quick) var(--ease-out); }
+
+/* Press: quick squeeze, then settle back with a tiny overshoot. */
+.hero3 .hero-actions a,
+.hero3 .np-btn {
+  transition: color var(--dur-quick) var(--ease-out), opacity var(--dur-quick) var(--ease-out),
+    transform 260ms var(--ease-settle), scale 260ms var(--ease-settle);
+}
+.hero3 .hero-actions a:active,
+.hero3 .np-btn:active { scale: .97; transition-duration: 80ms; transition-timing-function: ease-out; }
+
+/* Music bars rise into motion when play is pressed instead of snapping. */
+.hero3 .np:not(.paused) .hero-waveform { animation: wave-in 260ms var(--ease-settle); }
+@keyframes wave-in {
+  from { transform: scaleY(.25); }
+  to { transform: scaleY(1); }
+}

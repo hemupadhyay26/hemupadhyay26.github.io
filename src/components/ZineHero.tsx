@@ -21,6 +21,31 @@ export function ZineHero({ ready }: { ready: boolean }) {
 
   const track = tracks[trackIdx]
 
+  // Depth: the portrait drifts a few pixels against the mouse (CSS reads --hx/--hy).
+  useEffect(() => {
+    const hero = document.getElementById('hero')
+    if (!hero || !window.matchMedia('(pointer: fine)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame = 0
+    const onMove = (e: PointerEvent) => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const box = hero.getBoundingClientRect()
+        hero.style.setProperty('--hx', ((e.clientX - box.left) / box.width * 2 - 1).toFixed(3))
+        hero.style.setProperty('--hy', ((e.clientY - box.top) / box.height * 2 - 1).toFixed(3))
+      })
+    }
+    const onLeave = () => { hero.style.setProperty('--hx', '0'); hero.style.setProperty('--hy', '0') }
+    hero.addEventListener('pointermove', onMove)
+    hero.addEventListener('pointerleave', onLeave)
+    return () => {
+      cancelAnimationFrame(frame)
+      hero.removeEventListener('pointermove', onMove)
+      hero.removeEventListener('pointerleave', onLeave)
+    }
+  }, [])
+
   useEffect(() => {
     const audio = new Audio(track.src)
     audio.volume = 0.35
