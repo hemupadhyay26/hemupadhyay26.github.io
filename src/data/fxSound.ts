@@ -1,11 +1,11 @@
 import rainUrl from '../assets/audio/monsoon-rain.mp3'
 import thunderUrl from '../assets/audio/monsoon-thunder.mp3'
-import snowUrl from '../assets/audio/snow-ambient.mp3'
+import snowUrl from '../assets/audio/snow-christmas-tune.mp3'
 import crackersUrl from '../assets/audio/diwali-crackers.mp3'
 
 // Sound effects for the seasonal hero scenes, made with Web Audio. Everything is
-// synthesised except the two ambient loops (snowy wind and monsoon rain, recorded
-// seamless loops), the recorded thunderclap that lightning uses, and recorded
+// synthesised except the two ambient loops (a Christmas tune for snow, and
+// monsoon rain), the recorded thunderclap that lightning uses, and recorded
 // cracker bangs for Diwali firework bursts.
 // Sound is off on every visit, and the button says so; only clicking it turns
 // sound on. (Restoring a saved "on" made the button claim sound was playing while
