@@ -380,6 +380,17 @@ html.preloading .np .eq i {
   z-index: 5;
   pointer-events: none;
 }
+/* Snow season: the system's grab hand over snow that can be picked up, closed while
+   holding some. Everywhere else it stays the normal pointer. */
+.hero3.snow-near {
+  cursor: grab;
+}
+.hero3.snow-holding,
+.hero3.snow-holding * {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .hero-fx-sound {
   display: inline-flex;
   align-items: center;

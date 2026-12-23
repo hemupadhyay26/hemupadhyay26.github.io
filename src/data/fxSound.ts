@@ -221,6 +221,18 @@ const SOUNDS = {
     burst('lowpass', 140, 3, 1.4, 0.08, 0.15)
   },
   brush: () => burst('bandpass', 2600, 0.12, 0.05),
+  // Snowball landing: a soft, crunchy thump.
+  pack: () => {
+    burst('lowpass', 320, 0.16, 0.5)
+    burst('bandpass', 1900, 0.09, 0.12, 0.01)
+  },
+  // Snowman knocked down: a heavier crunch, then bits pattering down.
+  smash: () => {
+    burst('lowpass', 420, 0.35, 0.7)
+    for (let k = 0; k < 5; k++) burst('bandpass', 1500 + Math.random() * 1500, 0.07, 0.1, 0.06 + Math.random() * 0.4)
+  },
+  // Snowman finished: three rising bells.
+  chime: () => [1047, 1319, 1568].forEach((f, i) => tone(f, f * 0.995, 0.7, 0.09, 'sine', i * 0.11)),
 }
 export type Sfx = keyof typeof SOUNDS
 
